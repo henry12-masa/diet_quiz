@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ダイエットクイズ</title>
+  <style>
+    body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#e8fff1,#f7fff9);color:#333;text-align:center}
+    header{background:#35b86f;color:white;padding:25px 10px}
+    .container{max-width:720px;margin:30px auto;background:white;padding:25px;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.15)}
+    .ad{max-width:720px;margin:20px auto;padding:10px;background:#fff;border-radius:12px}
+    .question{font-size:22px;font-weight:bold;margin-bottom:25px}
+    .choices button{display:block;width:100%;margin:12px 0;padding:15px;font-size:17px;border:none;border-radius:12px;background:#e5f8ec;cursor:pointer;transition:.2s}
+    .choices button:hover{background:#bff0d0}
+    .correct{background:#9be7a1!important}
+    .wrong{background:#ff9b9b!important}
+    #result{font-size:20px;font-weight:bold;margin-top:20px;min-height:30px}
+    .score{margin-top:15px;font-size:16px}
+    .restart{margin-top:25px;padding:14px 25px;font-size:17px;border:none;border-radius:30px;background:#35b86f;color:white;cursor:pointer;display:none}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ダイエットクイズ</h1>
+  <p>食事・運動・生活習慣に関するクイズ</p>
+</header>
+
+<div class="ad">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+     crossorigin="anonymous"></script>
+  <!-- チェス -->
+  <ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-8398161859137802"
+     data-ad-slot="5599163841"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+  <script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+</div>
+
+<div class="container">
+  <div id="quizArea">
+    <div class="score" id="progress"></div>
+    <div class="question" id="question"></div>
+    <div class="choices" id="choices"></div>
+    <div id="result"></div>
+  </div>
+  <button class="restart" id="restartBtn" onclick="restartQuiz()">もう一度遊ぶ</button>
+</div>
+
+<script>
+const quizData = [
+  { question:"ダイエットでまず大切なのは？", choices:["極端に食べない","消費カロリーと摂取カロリーを意識する","水を飲まない","毎日夜更かしする"], answer:"消費カロリーと摂取カロリーを意識する" },
+  { question:"たんぱく質を多く含む食品は？", choices:["鶏むね肉","砂糖","ジュース","ポテトチップス"], answer:"鶏むね肉" },
+  { question:"ダイエット中の朝食として比較的よいものは？", choices:["菓子パンだけ","卵と野菜を含む食事","お菓子だけ","何も食べず昼にドカ食い"], answer:"卵と野菜を含む食事" },
+  { question:"体重が一時的に増える原因としてありえるのは？", choices:["水分量の変化","脂肪が一瞬で5kg増えた","空気を吸っただけ","必ず失敗"], answer:"水分量の変化" },
+  { question:"筋トレのメリットとして正しいのは？", choices:["基礎代謝を支えやすい","必ず太る","水分が不要になる","睡眠が不要になる"], answer:"基礎代謝を支えやすい" },
+  { question:"有酸素運動に当てはまるものは？", choices:["ウォーキング","腕立て1回だけ","寝ること","スマホを見ること"], answer:"ウォーキング" },
+  { question:"ダイエット中に避けたい飲み物は？", choices:["水","無糖のお茶","砂糖入りジュース","ブラックコーヒー"], answer:"砂糖入りジュース" },
+  { question:"食物繊維が多い食品は？", choices:["野菜","砂糖","バター","清涼飲料水"], answer:"野菜" },
+  { question:"リバウンドしやすい方法は？", choices:["極端な食事制限","少しずつ改善する","運動を習慣化する","睡眠を整える"], answer:"極端な食事制限" },
+  { question:"よく噛んで食べるメリットは？", choices:["満腹感を得やすい","必ず太る","栄養が消える","眠れなくなる"], answer:"満腹感を得やすい" },
+  { question:"間食として比較的おすすめなのは？", choices:["ナッツ少量","大袋ポテチ全部","砂糖たっぷりケーキ","ジュース"], answer:"ナッツ少量" },
+  { question:"ダイエット中に重要な睡眠の役割は？", choices:["食欲や生活リズムに関係する","全く関係ない","寝るほど必ず痩せる","睡眠は不要"], answer:"食欲や生活リズムに関係する" },
+  { question:"筋肉を維持するために大切なのは？", choices:["たんぱく質と運動","砂糖だけ","水を飲まない","ずっと座る"], answer:"たんぱく質と運動" },
+  { question:"食べ過ぎを防ぐ工夫は？", choices:["最初に野菜や汁物を取る","早食いする","空腹を我慢し続ける","夜中に大量に食べる"], answer:"最初に野菜や汁物を取る" },
+  { question:"ダイエットで大切な考え方は？", choices:["継続できる方法を選ぶ","1日で結果を求める","全部禁止にする","体重だけで判断する"], answer:"継続できる方法を選ぶ" },
+  { question:"外食時に意識したいことは？", choices:["揚げ物ばかり選ぶ","主菜・野菜・ご飯量のバランスを見る","大盛りだけ選ぶ","飲み物を全部甘くする"], answer:"主菜・野菜・ご飯量のバランスを見る" },
+  { question:"体脂肪を減らす基本は？", choices:["無理のないカロリー管理","水を断つ","寝ない","毎日暴食する"], answer:"無理のないカロリー管理" },
+  { question:"ダイエット中の水分補給でよいのは？", choices:["水やお茶","砂糖入り炭酸飲料だけ","何も飲まない","お酒だけ"], answer:"水やお茶" },
+  { question:"停滞期に近い状態で大切なのは？", choices:["焦らず記録を見直す","すぐ全部やめる","食事をゼロにする","睡眠を削る"], answer:"焦らず記録を見直す" },
+  { question:"運動初心者に向いている始め方は？", choices:["短時間の散歩から","いきなり無理な高強度","毎日限界まで追い込む","何もしない"], answer:"短時間の散歩から" },
+  { question:"カロリーが高くなりやすい調理法は？", choices:["揚げる","蒸す","茹でる","焼く"], answer:"揚げる" },
+  { question:"ダイエット中の記録で役立つものは？", choices:["体重・食事・歩数","気分だけ","何も記録しない","他人の体重だけ"], answer:"体重・食事・歩数" },
+  { question:"健康的な減量で避けたいことは？", choices:["急激に落としすぎる","少しずつ変える","栄養を考える","休息を取る"], answer:"急激に落としすぎる" },
+  { question:"満腹感を得やすい栄養素の組み合わせは？", choices:["たんぱく質と食物繊維","砂糖と油だけ","ジュースとお菓子","水分ゼロ"], answer:"たんぱく質と食物繊維" },
+  { question:"ダイエットでモチベーションを保つ工夫は？", choices:["小さな目標を作る","失敗したら全て諦める","毎日完璧を求める","他人と比較し続ける"], answer:"小さな目標を作る" },
+  { question:"夜食で避けたいものは？", choices:["高カロリーな揚げ物や甘い物","温かい汁物少量","水","ノンカフェインのお茶"], answer:"高カロリーな揚げ物や甘い物" },
+  { question:"ダイエット中に不足しやすいものとして注意したいのは？", choices:["ビタミン・ミネラル","砂糖","油だけ","お菓子"], answer:"ビタミン・ミネラル" },
+  { question:"体重測定でおすすめなのは？", choices:["同じ条件で測る","毎回バラバラの時間","服や食後を気にしない","一度増えたら終了"], answer:"同じ条件で測る" },
+  { question:"食事制限だけに頼りすぎる欠点は？", choices:["筋肉が減りやすい場合がある","必ず健康になる","運動が完全に不要","睡眠が不要"], answer:"筋肉が減りやすい場合がある" },
+  { question:"長く続きやすいダイエットは？", choices:["生活習慣に組み込める方法","毎日断食だけ","好きな物を完全禁止","睡眠を削る方法"], answer:"生活習慣に組み込める方法" }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+const questionEl = document.getElementById("question");
+const choicesEl = document.getElementById("choices");
+const resultEl = document.getElementById("result");
+const progressEl = document.getElementById("progress");
+const restartBtn = document.getElementById("restartBtn");
+
+function loadQuestion() {
+  answered = false;
+  resultEl.textContent = "";
+
+  const q = quizData[currentQuestion];
+  progressEl.textContent = `${currentQuestion + 1} / ${quizData.length}問目　正解数：${score}`;
+  questionEl.textContent = q.question;
+  choicesEl.innerHTML = "";
+
+  q.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn, choice);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, choice) {
+  if (answered) return;
+  answered = true;
+
+  const correctAnswer = quizData[currentQuestion].answer;
+  const buttons = choicesEl.querySelectorAll("button");
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correctAnswer) btn.classList.add("correct");
+  });
+
+  if (choice === correctAnswer) {
+    score++;
+    resultEl.textContent = "正解！";
+    button.classList.add("correct");
+  } else {
+    resultEl.textContent = `不正解… 正解は「${correctAnswer}」`;
+    button.classList.add("wrong");
+  }
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+      loadQuestion();
+    } else {
+      showFinalResult();
+    }
+  }, 1200);
+}
+
+function showFinalResult() {
+  questionEl.textContent = "クイズ終了！";
+  choicesEl.innerHTML = "";
+  resultEl.innerHTML = `あなたの正解数は <strong>${score} / ${quizData.length}</strong> 問です。`;
+  progressEl.textContent = "";
+  restartBtn.style.display = "inline-block";
+}
+
+function restartQuiz() {
+  currentQuestion = 0;
+  score = 0;
+  restartBtn.style.display = "none";
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
